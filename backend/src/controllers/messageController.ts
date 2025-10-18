@@ -1,6 +1,6 @@
-import prisma from '../config/database.js';
+import prisma from "../config/database.js";
 
-export const sendMessage = async (req:any, res:any) => {
+export const sendMessage = async (req: any, res: any) => {
   try {
     const { conversationId, authorId, content } = req.body;
     const file = req.file;
@@ -20,13 +20,13 @@ export const sendMessage = async (req:any, res:any) => {
         fileName: fileName || null,
         fileType: fileType || null,
         author: { connect: { id: authorId } },
-        conversation: { connect: { id: conversationId } }
+        conversation: { connect: { id: conversationId } },
       },
       include: {
         author: {
-          select: { id: true, name: true, email: true }
-        }
-      }
+          select: { id: true, name: true, email: true },
+        },
+      },
     });
 
     res.status(201).json(message);
@@ -36,26 +36,26 @@ export const sendMessage = async (req:any, res:any) => {
   }
 };
 
-export const getConversationMessages = async (req:any, res:any) => {
+export const getConversationMessages = async (req: any, res: any) => {
   try {
     const { conversationId } = req.params;
-    const { cursor } = req.query; 
+    const { cursor } = req.query;
     const messages = await prisma.message.findMany({
       where: {
-        conversationId: conversationId
+        conversationId: conversationId,
       },
       include: {
         author: {
-          select: { id: true, name: true, email: true }
-        }
+          select: { id: true, name: true, email: true },
+        },
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
       take: 50,
       cursor: cursor ? { id: cursor } : undefined,
-      skip: cursor ? 1 : 0
-    });
+      skip: cursor ? 1 : 0,
+    } as any);
 
-    res.status(200).json(messages.reverse()); 
+    res.status(200).json(messages.reverse());
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Échec de la récupération des messages" });
